@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WasteX | سوق تداول المخلفات وإعادة التدوير</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="wastex-style.css" />
+</head>
+<body>
+  <div class="live-ticker">
+    <div class="ticker-inner">
+      <span class="live-badge" id="tickerBadge">● أسعار السوق مباشرة</span>
+      <div class="ticker-items" id="tickerItems"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">♻️ WasteX</a>
+      <div class="nav-actions" id="navActions"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="prices-section">
+      <div class="section-header">
+        <h2 id="pricesTitle">📊 مؤشر أسعار المخلفات المباشر (تحديث تلقائي)</h2>
+        <span style="font-size: 0.85rem; color: var(--muted);" id="lastUpdated">آخر تحديث: الآن</span>
+      </div>
+      <div class="price-grid" id="livePricesGrid"></div>
+    </section>
+
+    <section class="market-controls">
+      <div class="main-tabs">
+        <button type="button" class="tab-btn active" data-listing="sell" onclick="switchListingTab('sell', this)" id="tabSell">🏷️ قائمة البيع</button>
+        <button type="button" class="tab-btn" data-listing="buy" onclick="switchListingTab('buy', this)" id="tabBuy">🛒 قائمة الشراء</button>
+      </div>
+
+      <div class="filters-bar">
+        <select id="filterCategory" onchange="renderAds()">
+          <option value="all" id="optCatAll">جميع التصنيفات (معدنية وغير معدنية)</option>
+          <option value="metal" id="optCatMetal">🔩 مخلفات معدنية</option>
+          <option value="non-metal" id="optCatNonMetal">📦 مخلفات غير معدنية</option>
+        </select>
+
+        <select id="filterGov" onchange="renderAds()">
+          <option value="all" id="optGovAll">جميع محافظات مصر</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="ads-grid" id="adsGrid"></section>
+  </main>
+
+  <script src="wastex-core.js"></script>
+  <script>
+    let activeListingTab = 'sell';
+
+    function switchListingTab(type, btn) {
+      activeListingTab = type;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAds();
+    }
+
+    function renderAds() {
+      const catFilter = document.getElementById('filterCategory').value;
+      const govFilter = document.getElementById('filterGov').value;
+      const grid = document.getElementById('adsGrid');
+
+      const filtered = ads.filter(ad => {
+        const matchType = ad.listingType === activeListingTab;
+        const matchCat = catFilter === 'all' || ad.category === catFilter;
+        const matchGov = govFilter === 'all' || ad.gov === govFilter;
+        return matchType && matchCat && matchGov;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>${getStr('noAdsTitle')}</h3>
+            <p>${getStr('noAdsDesc')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(ad => buildAdCardHtml(ad, false)).join('');
+    }
+
+    function onPageLanguageChange() {
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('tabSell', getStr('tabSell'));
+      setText('tabBuy', getStr('tabBuy'));
+      setText('optCatAll', getStr('catAll'));
+      setText('optCatMetal', getStr('catMetal'));
+      setText('optCatNonMetal', getStr('catNonMetal'));
+      setText('optGovAll', getStr('govAll'));
+      renderAds();
+    }
+
+    populateGovernorates(['filterGov']);
+    applyLanguage(currentLang, 'index');
+  </script>
+</body>
+</html>

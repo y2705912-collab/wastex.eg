@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المواد غير المعدنية - WasteX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="wastex-style.css" />
+</head>
+<body>
+  <div class="live-ticker">
+    <div class="ticker-inner">
+      <span class="live-badge" id="tickerBadge">● أسعار السوق مباشرة</span>
+      <div class="ticker-items" id="tickerItems"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">♻️ WasteX</a>
+      <div class="nav-actions" id="navActions"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-box">
+      <div class="section-header">
+        <div>
+          <h1>📦 قوائم المواد غير المعدنية</h1>
+          <p style="color: var(--muted); font-size: 0.92rem;">بلاستيك PET، كرتون دشت، ورق، وزجاج في صفحة مستقلة</p>
+        </div>
+        <div class="filters-bar">
+          <select id="typeFilter" onchange="renderCategoryAds()">
+            <option value="all">الكل (بيع وشراء)</option>
+            <option value="sell">معروض للبيع</option>
+            <option value="buy">مطلوب للشراء</option>
+          </select>
+          <select id="govFilter" onchange="renderCategoryAds()">
+            <option value="all" id="optGovAll">جميع محافظات مصر</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="ads-grid" id="categoryAdsGrid"></section>
+  </main>
+
+  <script src="wastex-core.js"></script>
+  <script>
+    const PAGE_CATEGORY = "non-metal";
+
+    function renderCategoryAds() {
+      const typeVal = document.getElementById('typeFilter').value;
+      const govVal = document.getElementById('govFilter').value;
+      const grid = document.getElementById('categoryAdsGrid');
+
+      const list = ads.filter(ad => {
+        const matchCat = ad.category === PAGE_CATEGORY;
+        const matchType = typeVal === 'all' || ad.listingType === typeVal;
+        const matchGov = govVal === 'all' || ad.gov === govVal;
+        return matchCat && matchType && matchGov;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>${getStr('noAdsTitle')}</h3>
+            <p>${getStr('noAdsDesc')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(ad => buildAdCardHtml(ad, false)).join('');
+    }
+
+    function onPageLanguageChange() {
+      const govAll = document.getElementById('optGovAll');
+      if (govAll) govAll.textContent = getStr('govAll');
+      renderCategoryAds();
+    }
+
+    populateGovernorates(['govFilter']);
+    applyLanguage(currentLang, 'non-metals');
+  </script>
+</body>
+</html>
