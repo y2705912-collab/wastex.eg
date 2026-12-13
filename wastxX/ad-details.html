@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل الإعلان والتفاوض - WasteX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="wastex-style.css" />
+</head>
+<body>
+  <div class="live-ticker">
+    <div class="ticker-inner">
+      <span class="live-badge" id="tickerBadge">● أسعار السوق مباشرة</span>
+      <div class="ticker-items" id="tickerItems"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">♻️ WasteX</a>
+      <div class="nav-actions" id="navActions"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-box" id="detailContainer"></section>
+  </main>
+
+  <script src="wastex-core.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const adId = Number(params.get('id'));
+    const ad = ads.find(item => item.id === adId);
+
+    function switchGalleryImg(thumbEl, src) {
+      document.getElementById('mainGalleryImg').src = src;
+      document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+      thumbEl.classList.add('active');
+    }
+
+    function submitNegotiationOffer(e) {
+      e.preventDefault();
+      if (!ad) return;
+
+      const newOffer = {
+        id: Date.now(),
+        adId: ad.id,
+        adTitle: ad.title,
+        ownerName: ad.ownerName,
+        ownerPhone: ad.ownerPhone,
+        offerPrice: document.getElementById('offerPrice').value.trim(),
+        offerQty: document.getElementById('offerQty').value.trim(),
+        offerNote: document.getElementById('offerNote').value.trim()
+      };
+
+      offers.push(newOffer);
+      localStorage.setItem('wastex_offers_v5', JSON.stringify(offers));
+      renderSharedHeader('index');
+      alert('تم إرسال العرض وحفظه في قائمة عروض التفاوض.');
+      e.target.reset();
+    }
+
+    function renderDetailPage() {
+      const box = document.getElementById('detailContainer');
+      if (!ad) {
+        box.innerHTML = `<div class="empty-state"><h3>الإعلان غير موجود</h3><p><a href="index.html">العودة للرئيسية</a></p></div>`;
+        return;
+      }
+
+      const thumbsHtml = ad.images.map((img, idx) => `
+        <img src="${img}" class="gallery-thumb ${idx === 0 ? 'active' : ''}" onclick="switchGalleryImg(this, '${img}')" alt="صورة ${idx + 1}" />
+      `).join('');
+
+      box.innerHTML = `
+        <div class="section-header">
+          <h1>${ad.title}</h1>
+          <a href="index.html" class="btn btn-outline" style="text-decoration:none;">← العودة للقائمة</a>
+        </div>
+
+        <img id="mainGalleryImg" src="${ad.images[0]}" class="gallery-main" alt="${ad.title}" />
+        <div class="gallery-thumbs">${thumbsHtml}</div>
+
+        <div class="ad-meta" style="margin-bottom: 12px;">
+          <span>🏷️ <strong>${ad.category === 'metal' ? getStr('metalBadge') : getStr('nonMetalBadge')}</strong></span>
+          <span>⚖️ ${getStr('qtyLabel')} <strong>${ad.quantity}</strong></span>
+          <span>📍 ${ad.gov} - ${ad.area}</span>
+          <span>🏢 ${ad.ownerName} (${ad.ownerPhone})</span>
+        </div>
+
+        <div class="ad-price">${ad.price}</div>
+
+        <div class="negotiation-box">
+          <h3 style="margin-bottom: 12px;">${getStr('negotiateTitle')}</h3>
+          <form onsubmit="submitNegotiationOffer(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="offerPrice">${getStr('lblOfferPrice')}</label>
+                <input type="text" id="offerPrice" placeholder="${getStr('phOfferPrice')}" required />
+              </div>
+              <div class="form-group">
+                <label for="offerQty">${getStr('lblOfferQty')}</label>
+                <input type="text" id="offerQty" value="${ad.quantity}" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="offerNote">${getStr('lblOfferNote')}</label>
+              <input type="text" id="offerNote" placeholder="${getStr('phOfferNote')}" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+              ${getStr('btnSendOffer')}
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function onPageLanguageChange() {
+      renderDetailPage();
+    }
+
+    applyLanguage(currentLang, 'index');
+  </script>
+</body>
+</html>

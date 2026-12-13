@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عروض التفاوض - WasteX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="wastex-style.css" />
+</head>
+<body>
+  <div class="live-ticker">
+    <div class="ticker-inner">
+      <span class="live-badge" id="tickerBadge">● أسعار السوق مباشرة</span>
+      <div class="ticker-items" id="tickerItems"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">♻️ WasteX</a>
+      <div class="nav-actions" id="navActions"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-box">
+      <div class="section-header">
+        <h1 id="offersPageTitle">🤝 قائمة عروض التفاوض والطلبات</h1>
+        <button type="button" class="btn btn-outline" onclick="clearAllOffers()">مسح العروض</button>
+      </div>
+      <div id="offersListContainer"></div>
+    </section>
+  </main>
+
+  <script src="wastex-core.js"></script>
+  <script>
+    function clearAllOffers() {
+      offers = [];
+      localStorage.setItem('wastex_offers_v5', JSON.stringify(offers));
+      renderSharedHeader('offers');
+      renderOffersPage();
+    }
+
+    function renderOffersPage() {
+      const container = document.getElementById('offersListContainer');
+      document.getElementById('offersPageTitle').textContent = getStr('offersModalTitle');
+
+      offers = JSON.parse(localStorage.getItem('wastex_offers_v5')) || [];
+      if (!offers.length) {
+        container.innerHTML = `<p style="color: var(--muted);">${getStr('noOffers')}</p>`;
+        return;
+      }
+
+      container.innerHTML = offers.map(o => `
+        <div class="offer-item">
+          <div>
+            <strong>${o.adTitle}</strong>
+            <div style="font-size: 0.85rem; color: var(--muted);">
+              الجهة: ${o.ownerName} (${o.ownerPhone}) | الكمية: ${o.offerQty}
+            </div>
+            ${o.offerNote ? `<div style="font-size: 0.85rem; margin-top: 4px;">ملاحظات: ${o.offerNote}</div>` : ''}
+          </div>
+          <div class="ad-price">${o.offerPrice}</div>
+        </div>
+      `).join('');
+    }
+
+    function onPageLanguageChange() {
+      renderOffersPage();
+    }
+
+    applyLanguage(currentLang, 'offers');
+  </script>
+</body>
+</html>
